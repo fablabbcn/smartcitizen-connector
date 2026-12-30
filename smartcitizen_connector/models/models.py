@@ -51,6 +51,13 @@ class Sensor(BaseModel):
     tags: Optional[List[str]] = []
     default_key: Optional[str] = []
 
+    @field_validator("value", "prev_value", mode="before")
+    @classmethod
+    def parse_null_reading(cls, value: Any) -> Any:
+        """Some sensor responses encode missing readings as the string null."""
+        return None if value == "null" else value
+
+
 class Owner(BaseModel):
     id: int
     username: str
