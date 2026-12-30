@@ -59,3 +59,26 @@ def test_policy_allows_null_forwarding_destination():
                                     'enable_forwarding': False, 'forwarding_destination': None})
 
     assert policy.forwarding_destination is None
+
+
+def test_sensor_accepts_null_string_readings():
+    from smartcitizen_connector.models.models import Sensor
+
+    data = dict(id=1, uuid="sample", name="Sensor", description="")
+    for missing in (None, "null"):
+        sensor = Sensor(**data, value=missing, prev_value=missing)
+        assert sensor.value is None
+        assert sensor.prev_value is None
+
+    sensor = Sensor(**data, value="0", prev_value="1.5")
+    assert sensor.value == 0.0
+    assert sensor.prev_value == 1.5
+
+
+def test_sensor_rejects_other_nonnumeric_strings():
+    import pytest
+    from pydantic import ValidationError
+    from smartcitizen_connector.models.models import Sensor
+
+    with pytest.raises(ValidationError):
+        Sensor(id=1, uuid="sample", name="Sensor", description="", value="invalid")
